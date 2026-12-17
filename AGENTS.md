@@ -92,16 +92,22 @@ TIME, FEED, TONE, MIX, VOLUME, M, C; E3 changes; K3 steps M; K2 back.
 - E1 = TIME (always). E2/E3 = lit pair; K2 cycles FEED·TONE / MIX·VOLUME / M·C; K3 = bypass.
 - Values show for 2.5 s after a turn, over a black box between the reels (two rows at most, so the tape
   stays clear): TIME alone if it was turned last, else the lit pair. Bypassed and cold: "bypass".
-- Tape transport (`lib/harold_ui.lua`): reels at the top corners; tape at y 33; record head at x 27;
-  play head at `27 + gap`, `gap = 6 + 28·log10(time/50)` px (6..34), wobbling by `wow·6`. The tape
-  speed is `gap / (time · rate)` px per reading, so a blip written now reaches the play head after
-  TIME: the tape between the heads is the delay line's content. Each reading writes
+- Tape transport (`lib/harold_ui.lua`): reels at the top corners; tape at y 33; record head at x 27.
+  The tape runs at a fixed `UI.TAPE_PPS` = 48 px/s and the play head slides with TIME (as on an
+  Echoplex): `gap = time · 48 px/s` (2.4..24 px; drawn at least 4 px clear of the record head), wobbling
+  by `wow·6`. So a blip written now reaches the play head after TIME: the tape between the heads is the
+  delay line's content, and the visible tape holds ~1.6 s of history. Each reading writes
   `norm(mm_rec)` (height) with `mm_bright` (dims with the VCF); past the play head it's drawn at 55%.
-  Batched by level (≤ 15 fills).
+  Batched by level (≤ 15 fills). The reels have tape packs (`UI:packs`: area-conserving radii 3.5..8.5,
+  supply → take-up over a 4-minute spool, then they swap), a flange rim, three spokes, and a bright hub;
+  each reel's spin is the tape speed / its pack radius, so the emptier reel spins faster. The tape leaves
+  the pack's edge, round guide rollers (x 19, 109), and between them is a 3-px ribbon. The user asked for a slower tape: an earlier version tied the speed to
+  TIME (gap on a log scale, 2–4 px per frame), which was too fast.
 - FEED gauge under the tape: `Harold.loop = feed / onset(tone)` over 0..1.3, notch at 1; flashes ≥ 1,
   brighter from 0.93 ("edge"). The feed formatter uses the same thresholds (`edge`, `sings`).
-- Knob strip: FEED, TONE, MIX, VOLUME (x 9/25/41/57), M and C levers (x 70, 84; C glows with `mm_gr`),
-  LED (x 99, off in bypass), TIME big (x 112, r 6).
+- Knob strip (script and MODS page alike): TIME big first (x 8, r 6: it's E1 and the first control),
+  then FEED, TONE, MIX, VOLUME (x 25/41/57/73), M and C levers (x 85, 99; C glows with `mm_gr`), LED
+  (x 120, off in bypass).
 - Rendering: `clock.run` at 30 fps → `ui:tick(state)` + global `redraw()`.
 - User-rejected designs: none yet.
 

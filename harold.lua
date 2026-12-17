@@ -36,12 +36,12 @@ local LABELS = {
   harold_time = 'TIME', harold_feed = 'FEED', harold_tone = 'TONE', harold_mix = 'MIX',
   harold_volume = 'VOLUME', harold_mod = 'M', harold_comp = 'C',
 }
--- the knob strip, left to right: the four small knobs (adjacent pairs), then the big TIME
+-- the knob strip, left to right: the big TIME first (E1), then the four small knobs (adjacent pairs)
 local KNOBS = {
-  { id = 'harold_feed', x = 9 }, { id = 'harold_tone', x = 25 },
-  { id = 'harold_mix', x = 41 }, { id = 'harold_volume', x = 57 },
+  { id = 'harold_feed', x = 25 }, { id = 'harold_tone', x = 41 },
+  { id = 'harold_mix', x = 57 }, { id = 'harold_volume', x = 73 },
 }
-local TOGGLE_X, TIME_X = 70, 112
+local TOGGLE_X, TIME_X, LED_X = 85, 8, 120
 
 local page = 1
 local touched = {}       -- util.time() of the last turn, per param id
@@ -121,7 +121,7 @@ local function draw_panel(b)
   knob(TIME_X, 6, 'harold_time', hot('harold_time'), b)
   ui:draw_toggles(TOGGLE_X, KNOB_Y - 5, params:get('harold_mod'), params:get('harold_comp'), page == 3, b)
   -- the LED: lit while the effect is on
-  UI.circle(99, KNOB_Y + 4, 1.5)
+  UI.circle(LED_X, KNOB_Y + 4, 1.5)
   if b then
     screen.level(3)
     screen.stroke()

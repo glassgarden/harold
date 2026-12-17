@@ -41,11 +41,12 @@ harold mutes the system **monitor** level while it runs, because the engine supp
 
 A tape transport. There's no tape in the pedal, but this is the picture its sound asks for.
 
-- **Heads:** the tape runs left to right past a record head and a play head. The gap between the heads is TIME, so a short delay puts the heads close together.
+- **Heads:** the tape runs left to right at a steady speed past a record head and a play head. The play head slides with TIME, as on an Echoplex: a short delay puts the heads close together.
 - **The tape:** what's written on it is what's in the delay line right now. Each echo passes under the play head as you hear it, so a trail of repeats is a row of blips that get smaller and dimmer. They dim because the filter closes as they fade. Past the play head, the tape shows what you've already heard. When the delay sings, the tape fills up solid.
+- **Reels:** the tape winds off the left reel onto the right one, so the packs shrink and grow as you play, and the emptier reel spins faster.
 - **Wobble:** with M on, the play head wanders and the reels speed up and slow down.
 - **The gauge** under the tape is FEED against the point where the loop starts to sing (the notch). TONE moves the notch, because the further TONE is from noon, the sooner the delay runs away. Past the notch the gauge flashes.
-- **Knob strip:** FEED, TONE, MIX, VOLUME, the M and C toggles, the LED (off in bypass) and the big TIME knob. The lit pair is underlined. The C lever glows while the compressor is working.
+- **Knob strip:** the big TIME knob first, then FEED, TONE, MIX, VOLUME, the M and C toggles and the LED (off in bypass). The lit pair is underlined. The C lever glows while the compressor is working.
 
 ## Params
 

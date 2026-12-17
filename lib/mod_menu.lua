@@ -16,18 +16,18 @@ local UI = require(mods.this_name .. '/lib/harold_ui')
 -- what the effect's controls are called on the panel, in E2 order
 local ITEMS = {
   { id = 'fx_harold_slot', label = 'SLOT' },
-  { id = 'fx_harold_time', label = 'TIME', x = 112, r = 6 },
-  { id = 'fx_harold_feed', label = 'FEED', x = 9 },
-  { id = 'fx_harold_tone', label = 'TONE', x = 25 },
+  { id = 'fx_harold_time', label = 'TIME', x = 8, r = 6 },
+  { id = 'fx_harold_feed', label = 'FEED', x = 25 },
+  { id = 'fx_harold_tone', label = 'TONE', x = 41 },
   -- the slot's dry/wet: v1 frameworks (our add_slot) and the vehka/fx rack name it differently
-  { ids = { 'fx_harold_slot_drywet', 'fx_harold_mix' }, label = 'MIX', x = 41 },
-  { id = 'fx_harold_volume', label = 'VOLUME', x = 57 },
+  { ids = { 'fx_harold_slot_drywet', 'fx_harold_mix' }, label = 'MIX', x = 57 },
+  { id = 'fx_harold_volume', label = 'VOLUME', x = 73 },
   { id = 'fx_harold_mod', label = 'M', toggle = 1 },
   { id = 'fx_harold_comp', label = 'C', toggle = 2 },
 }
 local MIX = 5
 local KNOB_Y = 57
-local TOGGLE_X = 70
+local TOGGLE_X, LED_X = 85, 120
 local STALE = 0.5 -- seconds without readings before the page stands still
 
 -- unavailable: nil when the effect can run, else the reason, shown instead of the panel
@@ -159,7 +159,7 @@ return function(unavailable)
     local hi = ITEMS[sel].toggle ~= nil
     ui:draw_toggles(TOGGLE_X, KNOB_Y - 5, params:get('fx_harold_mod'), params:get('fx_harold_comp'), hi, off)
     -- the LED: lit when the effect is in a slot
-    UI.circle(99, KNOB_Y + 4, 1.5)
+    UI.circle(LED_X, KNOB_Y + 4, 1.5)
     if off then
       screen.level(3)
       screen.stroke()
