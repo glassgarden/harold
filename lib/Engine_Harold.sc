@@ -118,7 +118,8 @@ Engine_Harold : CroneEngine {
 		ys = 2.collect { arg i;
 			var d = Lag.ar(K2A.ar(dts[i] * (1 + wows[i])), 0.01);
 			// a BBD's bandwidth follows its clock: the longer the delay, the darker
-			var bw = (1000 / d).clip(2400, 7000);
+			// (LPF reads its cutoff once per block, so a control-rate cutoff is the same sound, cheaper)
+			var bw = (1000 / A2K.kr(d)).clip(2400, 7000);
 			var y = toneStage.(comped[i]);
 			y = (y * 1.4).tanh / 1.4; // BBD headroom
 			y = LPF.ar(y, bw);
@@ -140,15 +141,22 @@ Engine_Harold : CroneEngine {
 		wet = (wet * (1 - (mono * 0.5))) + (wet.reverse * (mono * 0.5));
 		wet = wet.tanh;
 
-		dryGain = (mix * 0.5pi).cos;
-		wetGain = (mix * 0.5pi).sin;
-		final = (dry * (dryGain + ((1 - dryGain) * bypass)))
-			+ (wet * wetGain * (1 - (bypass * (1 - trails))));
+		// fully wet, no bypass (the rack's unit): the dry term is dry * cos(pi/2) = dry * 6e-17
+		if((mix == 1) and: { bypass == 0 }) {
+			final = wet;
+		} {
+			dryGain = (mix * 0.5pi).cos;
+			wetGain = (mix * 0.5pi).sin;
+			final = (dry * (dryGain + ((1 - dryGain) * bypass)))
+				+ (wet * wetGain * (1 - (bypass * (1 - trails))));
+		};
 		final = final * volume.clip(-60, 24).lag(0.05).dbamp;
+		// the readings only drive the screen: their followers run at control rate (one sample per
+		// block, cheaper on the Pi), on the block's first sample. The audio doesn't use them
 		^(
 			out: final,
-			rec: Amplitude.kr((comped[0] + comped[1]) * 0.5, 0.01, 0.1),
-			outLvl: Amplitude.kr((wet[0] + wet[1]) * 0.5, 0.01, 0.15),
+			rec: Amplitude.kr(A2K.kr((comped[0] + comped[1]) * 0.5), 0.01, 0.1),
+			outLvl: Amplitude.kr(A2K.kr((wet[0] + wet[1]) * 0.5), 0.01, 0.15),
 			bright: (opens[0] + opens[1]) * 0.5,
 			gr: 1 - gc,
 			wow: wows[0]

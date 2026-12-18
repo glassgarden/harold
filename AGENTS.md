@@ -10,10 +10,28 @@ Fairfield's name only in the README credit. Siblings with the same structure and
 `../householder` (closest), `../wilco` (the live MODS page with telemetry), `../shallows`. When in
 doubt, do what they do.
 
-## Status (2026-12-17)
+## Status (2026-12-18)
 
-- v1.0.0, written in one session. **Not yet run on hardware.** The user runs a norns shield
-  (stable firmware) with vehka/fx (the rack).
+- v1.0.0, written in one session. The user runs a norns shield (stable 260102 / v2.9.4) with
+  vehka/fx (the rack).
+- **First hardware run (2026-12-18):** harold registers as a native rack unit (`dust/data/fx/units.lua`)
+  and was placed as an insert on rachim. That broke scsynth: rachim already holds about 6.5 MB of the
+  stock 8 MB real-time pool (two `Fverb2` at 3,244,536 bytes each, read from the plugin), and harold's
+  next allocation ran it out. scsynth retried the failing command every cycle (23,000+ `alloc failed`
+  lines, no reply to `/status`), and the output looped a stale block as a buzz until a reboot. See
+  lesson 4. Fixed two ways: harold's lines went from 0.75 to 0.65 s (`23ec1cd`, about 0.3 MB in all),
+  and the user's norns now gives scsynth 64 MB (`-m 65536`). That comes from the `crone-memsize` patch
+  in `../norns-patches`, which a boot service reapplies after norns updates. The user opened the
+  upstream PR themselves (monome doesn't take LLM-written code). Stock norns still has 8 MB: the
+  README explains the buzz and the fix.
+- **CPU on the Pi (2026-12-18, measured with scsynth `/status`):** rachim alone averages 57%
+  (peaks 81%); with harold in the rack 68% (peaks 95%: occasional xruns, heard as pops); with
+  householder 76–78%. So harold costs about 11 points, half of householder. Its two `PinkNoise`
+  (hiss) are 19% of harold. Bit-identical savings applied (nulled against the old renders, about
+  8%): the screen-only followers at control rate (`Amplitude.kr(A2K.kr(x))`, readings only), the
+  cutoff `bw` at control rate (LPF reads it once per block), no dry term when mix is the constant 1
+  (the fx units). Don't trade sound for CPU: the user rejected a cheaper householder hiss by ear.
+- **Not yet re-tested on hardware:** rachim plus harold with 64 MB, and the harold script on its own.
 - Verified offline (`test/run_tests.sh`): the Lua harness, the fx mod harnesses (fork, original, rack),
   the screen and MODS page previews, the engine compile, and 22 NRT renders with `check_renders.py`.
 - **Unmeasured:** CPU on the Pi (two `DelayC` lines, about 8 filters per side, `Amplitude` followers:
