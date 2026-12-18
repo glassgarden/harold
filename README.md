@@ -97,6 +97,8 @@ The effect's settings are saved in the host script's PSETs. They aren't restored
 
 Without the fx mod, nothing changes: the harold script works as before and the mod stays off.
 
+**If the sound turns to a loud buzz** after you add an effect, restart norns (SYSTEM > RESTART). SuperCollider on norns has 8 MB of real-time memory, shared by the script's engine and every effect, and it locks up when that runs out. Some engines use most of it on their own: rachim's two reverbs take about 6 MB. harold needs about 0.3 MB, but that can still be the last straw. To rule it out, raise the limit in `~/norns/sc/core/Crone.sc`: uncomment `server.options.memSize = 2**16;` (64 MB) and restart. A norns update undoes this change, so apply it again after each update.
+
 ## Credits
 
 The signal flow follows Fairfield Circuitry's published block diagram and manual for the _Meet Maude_. The CV jack and effect loop aren't here: norns has no CV input, and modulation can come later. This script is an independent reimplementation.

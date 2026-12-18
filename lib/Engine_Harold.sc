@@ -123,7 +123,10 @@ Engine_Harold : CroneEngine {
 			y = (y * 1.4).tanh / 1.4; // BBD headroom
 			y = LPF.ar(y, bw);
 			// one control block of the loop is LocalIn's: take it off so the repeat time is TIME
-			y = DelayC.ar(y, 0.75, (d - ControlDur.ir).max(0));
+			// max 0.65 s: the longest is 0.5 · 1.2 (width) · 1.0275 (heavy M) = 0.617 s, and 0.65 s
+			// fits a 32768-sample buffer (128 KB). Stock norns gives scsynth 8 MB of RT memory,
+			// shared with the script's engine: don't round up to 65536.
+			y = DelayC.ar(y, 0.65, (d - ControlDur.ir).max(0));
 			y = LPF.ar(y, bw) + PinkNoise.ar(hiss);
 			// VCF: opens with the level of what comes out of the delay, closes as it fades
 			opens[i] = ((Amplitude.kr(y, 0.003, 0.08).max(1e-5).ampdb + 60) / 42).clip(0, 1);

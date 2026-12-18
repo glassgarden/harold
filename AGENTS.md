@@ -51,7 +51,7 @@ goes straight to MIX. No schematic. Everything below is a behavioural reading, t
 
 | Manual says                                                                    | Here                                                                                                   |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| delay time 50–500 ms                                                            | `time` in ms, exp taper; `.lag(0.25)` so turning it bends the pitch; `DelayC` (max 0.75 s) delayed `dt − ControlDur` (LocalIn's block) |
+| delay time 50–500 ms                                                            | `time` in ms, exp taper; `.lag(0.25)` so turning it bends the pitch; `DelayC` (max 0.65 s: 128 KB each, see lesson 4) delayed `dt − ControlDur` (LocalIn's block) |
 | BBD: dark                                                                       | LPF before and after the line at `bw = (1000/dt).clip(2400, 7000)` Hz; `(x·1.4).tanh/1.4` headroom      |
 | JFET feedback compressor first in the wet path; the dry skips it, feedback doesn't | feedback-compressor closed form `gc = 2 / (1 + sqrt(1 + 4·k·e))`, `e = max(env − 0.02, 0)` (soft threshold, linked L/R, attack 5 ms). C light k 2.5 / release 0.15 s / wet makeup 1.6; heavy k 12 / 0.3 s / 2.6. Makeup is on the wet output, **not** in the loop |
 | TONE: CW accentuates highs, CCW lows, slight lower-mid dip at noon               | `cos(t·π/2)·LP(350 Hz) + sin(t·π/2)·HP(700 Hz)`, one-pole each: −3 dB flat-ish at noon with a ~3 dB dip around 500 Hz, 0 dB passband at the ends. Wet gets ×1.41 back |
@@ -121,7 +121,14 @@ TIME, FEED, TONE, MIX, VOLUME, M, C; E3 changes; K3 steps M; K2 back.
    above 1 and FEED no longer sets the threshold.
 3. **Random modulation can't be tested by spectrum** in a few seconds (light is a few cents, and each
    render's Dust differs). The check times click echoes instead (`clicks 1` in render.scd).
-4. Everything from the siblings applies: mute the system input monitor from the param action and restore
+4. **scsynth's real-time memory is 8 MB on stock norns** (`memSize` is commented out in `Crone.sc`),
+   shared by the script's engine and every fx mod. When it runs out, scsynth 3.13 retries the
+   failing command every audio cycle: the log floods with `alloc failed`, the server stops answering,
+   and the output loops a stale block as noise until a restart. This hit on hardware with rachim
+   (two `Fverb2` at 3.1 MB each) plus harold in the rack. Keep every buffer as small as the range
+   allows: `DelayC` rounds `maxdelay · SR + 65` up to a power of two, so 0.65 s is 128 KB and 0.75 s
+   would be 256 KB. Harold uses about 0.3 MB in all.
+5. Everything from the siblings applies: mute the system input monitor from the param action and restore
    it in `cleanup()`; start the pen on a circle (`UI.circle`); never ship a `.sc` stub (the test stub is
    `.sc.stub`); never name an optional class in a `.sc`; no engine commands from `cleanup()`; run render
    loops through bash, not zsh.
